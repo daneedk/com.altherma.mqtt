@@ -12,11 +12,11 @@
   },
   "error": {
     "log_prefix": "Fel:",
-    "log_suffix": "Konsultera Daikans kontrollpanel eller ägarhandboken för att ta reda på vilka åtgärder som ska vidtas."
+    "log_suffix": "Konsultera Daikins kontrollpanel eller ägarhandboken för att ta reda på vilka åtgärder som ska vidtas."
   },
   "settings": {
     "title": "Din Daikin Altherma i Homey med ESPAltherma",
-    "intro": "För att använda din Daikin Altherma i Homey med ESPAltherma måste Homey autentiseras hos din MQTT-mäklare.",
+    "intro": "För att använda din Daikin Altherma i Homey med ESPAltherma måste Homey autentiseras hos din MQTT-broker.",
     "auth": {
       "header": "MQTT-mäklare autentiseringsstatus",
       "authenticated": "Daikin Altherma-appen för Homey är framgångsrikt autentiserad hos din MQTT-mäklare.",

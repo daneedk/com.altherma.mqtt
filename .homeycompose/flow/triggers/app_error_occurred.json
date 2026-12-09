@@ -30,7 +30,7 @@
       },
       "name": "error",
       "type": "string",
-      "example": "An App error occured: ..."
+      "example": "An App error occurred: ..."
     }
   ]
 }

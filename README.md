@@ -60,6 +60,7 @@ The folowing information is needed from ESPAltherma, make sure to uncomment the 
 {0x62,5,105,2,1,"RT setpoint"},
 {0x62,7,304,1,-1,"Main RT Heating"},
 {0x62,9,105,2,-1,"Flow sensor (l/min)"},
+{0x62,11,105,1,2,"Water pressure"},
 {0x63,14,161,1,-1,"Current measured by CT sensor of L1"},
 {0x63,15,161,1,-1,"Current measured by CT sensor of L2"},
 {0x63,16,161,1,-1,"Current measured by CT sensor of L3"},

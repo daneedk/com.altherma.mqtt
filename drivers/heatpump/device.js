@@ -224,6 +224,16 @@ module.exports = class Heatpump extends Homey.Device {
         operationMode = 'fanonly';
       }
       await this.setCapabilityValue('operation_mode', operationMode);
+      this._compressorRps = data.invFrequencyRps;
+      this._suctionTemp = data.suctionTemp;
+      this._liquidTemp = data.liquidTemp;
+      this._highPressure = data.highPressure;
+      this._lowPressure = data.lowPressure;
+      this._waterPressure = data.waterPressure;
+      this._leavingWaterBeforeBuh = data.leavingWaterTempBeforeBUH;
+      this._threeWayValveDhw = data.threeWayValveDhw;
+      this._dhwTankTemp = data.dhwTankTemp;
+      this._dhwSetpoint = data.dhwSetpoint;
 
       await this.setCapabilityValue('thermostat_on_off',data.thermostatOn ? 'on' : 'off');
       await this.setCapabilityValue('space_heating',data.spaceHeatingOn ? 'on' : 'off');
@@ -269,6 +279,7 @@ module.exports = class Heatpump extends Homey.Device {
       let buhPowerW = 0;
       if (data.buhStep1On) buhPowerW += this.homey.app.getBuhStep1W();
       if (data.buhStep2On) buhPowerW += this.homey.app.getBuhStep2W();
+      this._buhPowerW = buhPowerW;
 
       const totalElectricalPowerW = electricalPowerW + continuousPowerW + buhPowerW;
       const { deltaKWh, first } = this._updatePowerAndEnergy(totalElectricalPowerW, data.receivedAt);

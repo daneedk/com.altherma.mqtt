@@ -1,0 +1,278 @@
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <style>
+      :root {
+        --fan-color: var(--homey-color-blue, #4d7fff);
+        --hot-color: #e5634f;
+        --panel-bg: rgba(127, 127, 127, 0.06);
+        --panel-border: rgba(127, 127, 127, 0.12);
+      }
+      * { box-sizing: border-box; }
+      html, body {
+        margin: 0;
+        background: var(--homey-background-color);
+        color: var(--homey-text-color);
+        font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
+      }
+      body.homey-widget { padding-left: 0; }
+      .badge-row { display: flex; align-items: flex-start; visibility: hidden; }
+      .badge {
+        border-radius: 12px;
+        border: 1px solid var(--panel-border);
+        background: var(--panel-bg);
+        padding: 6px 12px;
+        line-height: 1.2;
+      }
+      .badge .label { display: block; font-size: var(--homey-font-size-small); color: var(--homey-text-color-light); }
+      .badge .value { display: block; font-size: var(--homey-font-size-large); font-weight: var(--homey-font-weight-bold); }
+      .card { padding: var(--homey-su-3); padding-left: 0; }
+      .graphic-row { display: flex; align-items: center; height: 260px; margin-top: var(--homey-su-3); position: relative; }
+      .inlet-col { flex: 0 0 36px; width: 36px; align-self: stretch; position: relative; }
+      .inlet-col svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+      .buh-col { flex: 0 0 160px; width: 160px; align-self: stretch; position: relative; }
+      .buh-box {
+        position: absolute;
+        left: 0;
+        top: 0px;
+        width: 100px;
+        height: 40px;
+        border: 2px solid var(--homey-text-color-light);
+        opacity: 0.5;
+        border-radius: 12px;
+      }
+      .buh-col svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+      .pipe-value { position: absolute; font-size: var(--homey-font-size-default); font-weight: var(--homey-font-weight-bold); text-align: center; }
+      .pipe-value.after-buh { left: 100px; width: 60px; bottom: 250px; }
+      .buh-power { position: absolute; left: 0; width: 100px; top: 45px; text-align: center; font-size: var(--homey-font-size-small); color: var(--homey-text-color-light); }
+      .buh-element { stroke: var(--homey-text-color-light); }
+      .buh-element.active { stroke: var(--hot-color); }
+      .valve-col { flex: 0 0 60px; width: 60px; align-self: stretch; position: relative; }
+      .valve-col svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+      .heat-out-col { position: absolute; left: 256px; right: calc(-1 * (var(--homey-su-4) + var(--homey-su-3))); top: 0; height: 100%; }
+      .valve-flow { stroke: var(--homey-text-color-light); background: var(--homey-text-color-light); }
+      .valve-flow.active { stroke: var(--hot-color); background: var(--hot-color); }
+      .dhw-coil-fill { fill: var(--homey-text-color-light); opacity: 0.2; }
+      .dhw-coil-fill.active { fill: url(#dhwCoilGrad); opacity: 0.5; }
+      .valve-pipe { stroke: var(--homey-text-color-light); }
+      .valve-pipe.active { stroke: var(--hot-color); }
+      .valve-tri { stroke: var(--homey-text-color-light); fill: none; }
+      .valve-tri.closed { fill: var(--homey-text-color-light); }
+      .valve-box {
+        position: absolute;
+        left: 0px;
+        top: 0px;
+        width: 60px;
+        height: 40px;
+        border: 2px solid var(--homey-text-color-light);
+        opacity: 0.5;
+        border-radius: 8px;
+      }
+      .pump-spin { transform-origin: 72px 260px; animation: pump-spin 2s linear infinite; }
+      @keyframes pump-spin { to { transform: rotate(360deg); } }
+      .pump-spin.paused { animation-play-state: paused; }
+
+    </style>
+  </head>
+
+  <body class="homey-widget">
+    <div class="card" id="wrap">
+      <div id="content">
+        <div class="badge-row">
+          <div class="badge">
+            <span class="label">&nbsp;</span>
+            <span class="value">&nbsp;</span>
+          </div>
+        </div>
+        <div class="graphic-row">
+          <div class="inlet-col">
+            <svg viewBox="0 0 36 260" preserveAspectRatio="none">
+              <line x1="0" y1="20" x2="36" y2="20" stroke="var(--homey-text-color-light)" stroke-opacity="0.5" stroke-width="7" stroke-linecap="butt" />
+              <line x1="0" y1="20" x2="36" y2="20" stroke="var(--hot-color)" stroke-width="3" stroke-linecap="butt" />
+              <line x1="0" y1="188" x2="36" y2="188" stroke="var(--homey-text-color-light)" stroke-opacity="0.5" stroke-width="7" stroke-linecap="butt" />
+              <line x1="0" y1="188" x2="36" y2="188" stroke="var(--fan-color)" stroke-width="3" stroke-linecap="butt" />
+            </svg>
+          </div>
+          <div class="buh-col">
+            <div class="buh-box"></div>
+            <div class="buh-power" id="buhPowerW">--</div>
+            <svg class="buh-wind" viewBox="0 0 100 40" preserveAspectRatio="none" style="position:absolute; left:0; top:0; width:100px; height:40px;">
+              <line x1="0" y1="20" x2="100" y2="20" stroke="var(--hot-color)" stroke-width="3" stroke-linecap="butt" />
+              <line class="buh-element" x1="10" y1="40" x2="10" y2="20" stroke-width="2" stroke-linecap="butt" />
+              <line class="buh-element" x1="90" y1="40" x2="90" y2="20" stroke-width="2" stroke-linecap="butt" />
+              <ellipse class="buh-element" fill="none" cx="18" cy="20" rx="8" ry="14" stroke-width="2" />
+              <ellipse class="buh-element" fill="none" cx="29" cy="20" rx="8" ry="14" stroke-width="2" />
+              <ellipse class="buh-element" fill="none" cx="39" cy="20" rx="8" ry="14" stroke-width="2" />
+              <ellipse class="buh-element" fill="none" cx="50" cy="20" rx="8" ry="14" stroke-width="2" />
+              <ellipse class="buh-element" fill="none" cx="61" cy="20" rx="8" ry="14" stroke-width="2" />
+              <ellipse class="buh-element" fill="none" cx="71" cy="20" rx="8" ry="14" stroke-width="2" />
+              <ellipse class="buh-element" fill="none" cx="82" cy="20" rx="8" ry="14" stroke-width="2" />
+            </svg>
+            <svg viewBox="0 0 160 260" preserveAspectRatio="none">
+              <line x1="100" y1="20" x2="160" y2="20" stroke="var(--homey-text-color-light)" stroke-opacity="0.5" stroke-width="7" stroke-linecap="butt" />
+              <line x1="100" y1="20" x2="160" y2="20" stroke="var(--hot-color)" stroke-width="3" stroke-linecap="butt" />
+              <line class="buh-element" x1="10" y1="40" x2="10" y2="60" stroke-width="2" stroke-linecap="butt" />
+              <line class="buh-element" x1="90" y1="40" x2="90" y2="60" stroke-width="2" stroke-linecap="butt" />
+            </svg>
+            <div class="pipe-value after-buh" id="leavingWaterTemp">--</div>
+            <svg viewBox="-8 184 64 80" style="position:absolute; left:-8px; top:184px; right:auto; bottom:auto; width:64px; height:80px;">
+              <path d="M0,188 A16,16 0 0 1 16,204" fill="none" stroke="var(--homey-text-color-light)" stroke-opacity="0.5" stroke-width="7" stroke-linecap="butt" />
+              <path d="M0,188 A16,16 0 0 1 16,204" fill="none" stroke="var(--fan-color)" stroke-width="3" stroke-linecap="butt" />
+              <path d="M16,244 A16,16 0 0 0 32,260 L52,260" fill="none" stroke="var(--homey-text-color-light)" stroke-opacity="0.5" stroke-width="7" stroke-linecap="butt" />
+              <path d="M16,244 A16,16 0 0 0 32,260 L52,260" fill="none" stroke="var(--fan-color)" stroke-width="3" stroke-linecap="butt" />
+              <circle cx="16" cy="224" r="20" fill="none" stroke="var(--homey-text-color-light)" stroke-opacity="0.5" stroke-width="2" />
+              <g class="pump-spin paused" style="transform-origin: 16px 224px;">
+                <circle cx="16" cy="224" r="8" fill="none" stroke="var(--homey-text-color-light)" stroke-opacity="0.5" stroke-width="2" />
+                <line x1="10" y1="218" x2="22" y2="230" stroke="var(--homey-text-color-light)" stroke-opacity="0.5" stroke-width="2" />
+              </g>
+              <rect x="34" y="216" width="10" height="16" fill="none" stroke="var(--homey-text-color-light)" stroke-opacity="0.5" stroke-width="2" />
+            </svg>
+            <svg viewBox="48 256 68 8" style="position:absolute; left:48px; top:256px; right:auto; bottom:auto; width:68px; height:8px;">
+              <line x1="52" y1="260" x2="112" y2="260" stroke="var(--homey-text-color-light)" stroke-opacity="0.5" stroke-width="7" stroke-linecap="butt" />
+              <line x1="52" y1="260" x2="112" y2="260" stroke="var(--fan-color)" stroke-width="3" stroke-linecap="butt" />
+            </svg>
+            <div style="position:absolute; left:-20px; width:80px; bottom:85px; text-align:center;">
+              <div style="font-size:var(--homey-font-size-small); color:var(--homey-text-color-light);">Water flow</div>
+              <div style="font-size:var(--homey-font-size-default); font-weight:var(--homey-font-weight-bold);" id="flowLpmLabel">--</div>
+            </div>
+          </div>
+          <div style="position:absolute; left:148px; right:calc(-1 * (var(--homey-su-4) + var(--homey-su-3))); top:256.5px; height:7px; background:var(--homey-text-color-light); opacity:0.5;"></div>
+          <div style="position:absolute; left:148px; right:calc(-1 * (var(--homey-su-4) + var(--homey-su-3))); top:258.5px; height:3px; background:var(--fan-color);"></div>
+          <div style="position:absolute; left:196px; top:66px; width:100px; height:180px; border:2px solid var(--homey-text-color-light); opacity:0.5; border-radius:12px;"></div>
+          <div style="position:absolute; left:198px; top:68px; width:96px; height:176px; border-radius:10px; opacity:0.6; background:linear-gradient(to bottom, var(--hot-color) 0%, var(--hot-color) 80%, var(--fan-color) 100%);"></div>
+          <svg viewBox="150 50 160 230" style="position:absolute; left:166px; top:50px; width:160px; height:230px;">
+            <defs>
+              <linearGradient id="dhwCoilGrad" gradientUnits="userSpaceOnUse" x1="-45.4" y1="66" x2="263" y2="66">
+                <stop offset="0%" stop-color="var(--hot-color)" />
+                <stop offset="80%" stop-color="var(--hot-color)" />
+                <stop offset="100%" stop-color="var(--fan-color)" />
+              </linearGradient>
+            </defs>
+            <g transform="translate(498.5,0) scale(-1,1)">
+              <g transform="translate(242.5,96) rotate(90) scale(0.52000) translate(-13,-48)">
+                <g transform="translate(0,-203)" class="dhw-coil-fill">
+                  <path d="m 10.089827,245.31687 c 0.202489,-10.06323 -0.02245,-17.82623 4.643293,-25.24363 7.42604,-11.48202 21.509287,-14.38997 33.731992,-6.96507 l 1.513104,0.91917 c 23.200902,-7.67144 31.47236,-2.846 41.972234,0.95373 17.22683,-9.99298 40.91982,-7.00525 47.51113,4.68028 -4.10595,4.38162 -7.42975,-0.89661 -10.58755,0.0574 -8.74584,-4.24706 -20.69359,-3.84941 -29.15725,0.77435 7.69925,6.06605 10.39395,24.38094 6.31471,38.30628 -4.99633,17.05602 -20.661526,18.28418 -26.900129,2.09035 -4.710533,-15.49048 -3.630102,-32.20194 6.267933,-41.35296 -8.350615,-4.70739 -19.809303,-4.49733 -29.754533,0.10588 l 0.86954,1.36099 c 13.03773,20.40642 5.259318,53.63807 -11.988832,51.21977 l -3e-6,-4e-5 C 34.324868,270.79318 27.638077,255.00661 30.567812,239.654 c 1.295778,-6.79023 3.845011,-12.65929 8.893248,-17.96413 1.26284,-1.32703 4.655122,-3.72255 4.59844,-3.77174 -4.2208,-3.02362 -7.494763,-3.40807 -11.025996,-2.74661 -4.707474,0.88179 -10.111146,3.02697 -12.791203,8.87688 -2.303214,3.64059 -3.427477,12.62272 -3.332691,21.26847 m 31.711862,19.08418 c 8.179576,-3.88146 8.317436,-26.44677 2.007161,-38.52686 -1.686124,-3.22784 -1.158848,-3.64186 -4.072631,-0.73964 -4.018388,4.00244 -6.841476,9.91332 -8.286932,14.95712 -3.338764,11.65036 3.600519,27.51335 10.352402,24.30938 z m 45.772918,0 c 8.48291,-6.2595 9.31048,-36.99026 -2.24721,-41.46719 -3.633605,2.65594 -6.013202,7.39565 -7.020113,11.16416 -4.176049,15.62944 1.446429,34.01428 9.267323,30.30303 z" />
+                  <path d="m 137.09427,216.17665 c 17.22683,-9.99298 40.9198,-7.00525 47.51112,4.68028 -4.10595,4.38162 -7.42975,-0.89661 -10.58755,0.0574 -8.74584,-4.24706 -20.69358,-3.84941 -29.15725,0.77435 7.69925,6.06605 10.39396,24.38094 6.31472,38.30628 -4.99633,17.05602 -20.66153,18.28418 -26.90013,2.09035 -4.71053,-15.49048 -3.6301,-32.20194 6.26793,-41.35296 -1.66908,-1.0136 -10.33548,-5.39797 6.55116,-4.5557 z m 2.44393,49.41998 c 8.48291,-6.2595 9.31049,-36.99026 -2.2472,-41.46719 -3.63361,2.65594 -6.01321,7.39565 -7.02012,11.16416 -4.17605,15.62944 1.44643,34.01428 9.26732,30.30303 z" />
+                  <path d="m 180.56899,216.35863 c 17.22684,-9.99298 40.91981,-7.00525 47.51113,4.68028 -4.10595,4.38162 -7.42975,-0.89661 -10.58755,0.0574 -8.74584,-4.24706 -20.69358,-3.84941 -29.15725,0.77435 7.69925,6.06605 10.39396,24.38094 6.31472,38.30628 -4.99633,17.05602 -20.66153,18.28418 -26.90013,2.09035 -4.71054,-15.49048 -3.6301,-32.20194 6.26793,-41.35296 -1.66908,-1.0136 -10.33548,-5.39797 6.55115,-4.5557 z m 2.44394,49.41998 c 8.48291,-6.2595 9.31049,-36.99026 -2.2472,-41.46719 -3.63361,2.65594 -6.01321,7.39565 -7.02012,11.16416 -4.17605,15.62944 1.44643,34.01428 9.26732,30.30303 z" />
+                  <rect width="6.8197842" height="48.313324" x="10.089827" y="245.19994" />
+                  <path d="m 263.20106,246.88342 c -0.15859,-8.75455 0.0225,-17.82623 -4.64329,-25.24363 -7.42604,-11.48202 -21.50929,-14.38997 -33.73199,-6.96507 l -1.51311,0.91917 c -23.2009,-7.67144 -31.47236,-2.846 -41.97223,0.95373 -0.57471,7.7638 3.26495,4.30931 6.55116,4.5557 8.35061,-4.70739 19.8093,-4.49733 29.75453,0.10588 l -0.86954,1.36099 c -13.03773,20.40642 -5.25932,53.63807 11.98883,51.21977 v -4e-5 c 10.2006,-1.43019 16.88739,-17.21676 13.95766,-32.56937 -1.29578,-6.79023 -3.84501,-12.65929 -8.89325,-17.96413 -1.26284,-1.32703 -4.65512,-3.72255 -4.59844,-3.77174 4.2208,-3.02362 7.49476,-3.40807 11.026,-2.74661 4.70747,0.88179 10.11114,3.02697 12.7912,8.87688 2.30321,3.64059 3.42725,12.62272 3.33246,21.26847 m -31.71163,19.08418 c -8.17958,-3.88146 -8.31744,-26.44677 -2.00716,-38.52686 1.68612,-3.22784 1.15884,-3.64186 4.07263,-0.73964 4.01839,4.00244 6.84147,9.91332 8.28693,14.95712 3.33876,11.65036 -3.60052,27.51335 -10.3524,24.30938 z" />
+                  <rect width="6.8200173" height="46.680058" x="256.38103" y="246.86217" />
+                </g>
+              </g>
+            </g>
+          </svg>
+          <div style="position:absolute; left:196px; width:100px; top:66px; height:180px; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center;">
+            <div style="font-size:var(--homey-font-size-small); color:var(--homey-text-color-light);">Hot water</div>
+            <div style="font-size:var(--homey-font-size-large); font-weight:var(--homey-font-weight-bold);" id="dhwTankTemp">--</div>
+            <div style="height:12px;"></div>
+            <div style="font-size:var(--homey-font-size-small); color:var(--homey-text-color-light);">Target</div>
+            <div style="font-size:var(--homey-font-size-default); font-weight:var(--homey-font-weight-bold);" id="dhwSetpoint">--</div>
+          </div>
+          <svg viewBox="276 220 38 44" style="position:absolute; left:292px; top:220px; width:38px; height:44px;">
+            <defs>
+              <linearGradient id="dhwExitGrad" gradientUnits="userSpaceOnUse" x1="0" y1="68" x2="0" y2="244">
+                <stop offset="0%" stop-color="var(--hot-color)" />
+                <stop offset="80%" stop-color="var(--hot-color)" />
+                <stop offset="100%" stop-color="var(--fan-color)" />
+              </linearGradient>
+            </defs>
+            <path d="M310,260 L310,240 A16,16 0 0 0 294,224 L280,224" fill="none" stroke="var(--homey-text-color-light)" stroke-opacity="0.5" stroke-width="7" stroke-linecap="butt" />
+            <path d="M310,260 L310,240 A16,16 0 0 0 294,224 L280,224" fill="none" stroke="url(#dhwExitGrad)" stroke-width="3" stroke-linecap="butt" stroke-opacity="0.6" />
+          </svg>
+          <svg viewBox="104 244 32 32" style="position:absolute; left:120px; top:244px; width:32px; height:32px;">
+            <circle cx="120" cy="260" r="12" fill="var(--homey-background-color)" stroke="var(--homey-text-color-light)" stroke-opacity="0.5" stroke-width="2" />
+            <circle cx="120" cy="260" r="6" fill="none" stroke="var(--homey-text-color-light)" stroke-opacity="0.5" stroke-width="2" />
+            <line x1="120" y1="248" x2="120" y2="252" stroke="var(--homey-text-color-light)" stroke-opacity="0.5" stroke-width="2" />
+            <line x1="132" y1="260" x2="128" y2="260" stroke="var(--homey-text-color-light)" stroke-opacity="0.5" stroke-width="2" />
+            <line x1="120" y1="272" x2="120" y2="268" stroke="var(--homey-text-color-light)" stroke-opacity="0.5" stroke-width="2" />
+            <line x1="108" y1="260" x2="112" y2="260" stroke="var(--homey-text-color-light)" stroke-opacity="0.5" stroke-width="2" />
+            <line x1="120" y1="260" x2="114" y2="252" stroke="var(--homey-text-color-light)" stroke-opacity="0.5" stroke-width="2" />
+          </svg>
+          <div style="position:absolute; left:96px; width:80px; bottom:24px; text-align:center;">
+            <div style="font-size:var(--homey-font-size-small); color:var(--homey-text-color-light);">Pressure</div>
+            <div style="font-size:var(--homey-font-size-default); font-weight:var(--homey-font-weight-bold);" id="waterPressure">-- bar</div>
+          </div>
+          <div class="valve-col">
+            <div class="valve-box"></div>
+            <svg viewBox="0 -4 60 40" style="position:absolute; left:0; top:-40px; right:auto; bottom:auto; width:60px; height:40px;">
+              <path d="M30,36 L30,16 A16,16 0 0 1 46,0 L60,0" fill="none" stroke="var(--homey-text-color-light)" stroke-opacity="0.5" stroke-width="7" stroke-linecap="butt" />
+              <path class="valve-flow valve-flow-heat" d="M30,36 L30,16 A16,16 0 0 1 46,0 L60,0" fill="none" stroke="var(--hot-color)" stroke-width="3" stroke-linecap="butt" />
+            </svg>
+            <svg viewBox="0 -4 60 44" style="position:absolute; left:60px; top:16px; right:auto; bottom:auto; width:60px; height:44px;">
+              <path d="M0,0 L40,0 A16,16 0 0 1 56,16 L56,40" fill="none" stroke="var(--homey-text-color-light)" stroke-opacity="0.5" stroke-width="7" stroke-linecap="butt" />
+              <path class="valve-flow valve-flow-dhw" d="M0,0 L40,0 A16,16 0 0 1 56,16 L56,40" fill="none" stroke="var(--hot-color)" stroke-width="3" stroke-linecap="butt" />
+            </svg>
+            <svg viewBox="-20 -4 24 44" style="position:absolute; left:96px; top:56px; right:auto; bottom:auto; width:24px; height:44px;">
+              <path d="M0,0 L0,20 A16,16 0 0 1 -16,36" fill="none" stroke="var(--homey-text-color-light)" stroke-opacity="0.5" stroke-width="7" stroke-linecap="butt" />
+              <path class="valve-flow valve-flow-dhw" d="M0,0 L0,20 A16,16 0 0 1 -16,36" fill="none" stroke="var(--hot-color)" stroke-width="3" stroke-linecap="butt" />
+            </svg>
+            <svg viewBox="0 0 60 260" preserveAspectRatio="none">
+              <line x1="0" y1="20" x2="30" y2="20" stroke="var(--hot-color)" stroke-width="3" stroke-linecap="butt" />
+              <line class="valve-pipe valve-pipe-dhw" x1="30" y1="20" x2="60" y2="20" stroke-width="3" stroke-linecap="butt" />
+              <line class="valve-pipe valve-pipe-heat" x1="30" y1="20" x2="30" y2="0" stroke-width="3" stroke-linecap="butt" />
+              <polygon class="valve-tri" points="22,10 38,10 30,20" />
+              <polygon class="valve-tri" points="20,12 20,28 30,20" />
+              <polygon class="valve-tri valve-tri-right" points="40,12 40,28 30,20" />
+            </svg>
+          </div>
+          <div class="heat-out-col">
+            <div style="position:absolute; left:0; width:100%; top:-39.5px; height:7px; background:var(--homey-text-color-light); opacity:0.5;"></div>
+            <div class="valve-flow valve-flow-heat" style="position:absolute; left:0; width:100%; top:-37.5px; height:3px;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="text/javascript">
+      function onHomeyReady(Homey) {
+        function fitHeight() {
+          const el = document.getElementById('wrap');
+          const style = getComputedStyle(document.body);
+          const padding = parseFloat(style.paddingTop || 0) + parseFloat(style.paddingBottom || 0);
+          const height = Math.ceil(el.getBoundingClientRect().height + padding);
+          try {
+            Homey.setHeight(height);
+          } catch (err) {
+            /* ignore */
+          }
+          return height;
+        }
+
+        function render(s) {
+          document.getElementById('leavingWaterTemp').textContent = typeof s.leavingWaterTemp === 'number' ? s.leavingWaterTemp.toFixed(1) + '°' : '--';
+          document.getElementById('buhPowerW').textContent = typeof s.buhPowerW === 'number' ? Math.round(s.buhPowerW) + ' W' : '--';
+          document.getElementById('flowLpmLabel').textContent = typeof s.flowLpm === 'number' ? s.flowLpm.toFixed(1) + ' l/min' : '--';
+          document.getElementById('dhwTankTemp').textContent = typeof s.dhwTankTemp === 'number' ? s.dhwTankTemp.toFixed(1) + '°' : '--';
+          document.getElementById('dhwSetpoint').textContent = typeof s.dhwSetpoint === 'number' ? s.dhwSetpoint.toFixed(1) + '°' : '--';
+          document.getElementById('waterPressure').textContent = typeof s.waterPressure === 'number' ? s.waterPressure.toFixed(1) + ' bar' : '-- bar';
+          document.querySelectorAll('.dhw-coil-fill').forEach(el => el.classList.toggle('active', s.threeWayValveDhw === true));
+          document.querySelectorAll('.buh-element').forEach(el => el.classList.toggle('active', s.buhPowerW > 0));
+          document.querySelectorAll('.valve-flow-dhw').forEach(el => el.classList.toggle('active', s.threeWayValveDhw === true));
+          document.querySelectorAll('.valve-flow-heat').forEach(el => el.classList.toggle('active', s.threeWayValveDhw === false));
+          document.querySelectorAll('.valve-pipe-dhw').forEach(el => el.classList.toggle('active', s.threeWayValveDhw === true));
+          document.querySelectorAll('.valve-pipe-heat').forEach(el => el.classList.toggle('active', s.threeWayValveDhw === false));
+          const topTri = document.querySelector('.valve-tri[points="22,10 38,10 30,20"]');
+          if (topTri) topTri.classList.toggle('closed', s.threeWayValveDhw === true);
+          document.querySelectorAll('.valve-tri-right').forEach(el => el.classList.toggle('closed', s.threeWayValveDhw === false));
+          document.querySelectorAll('.pump-spin').forEach(el => el.classList.toggle('paused', !(s.flowLpm > 0)));
+        }
+
+        async function refresh() {
+          try {
+            const s = await Homey.api('GET', '/status');
+            if (s && s.error) throw new Error(s.error);
+            render(s);
+            fitHeight();
+          } catch (err) {
+            /* keep last rendered values on transient errors */
+          }
+        }
+
+        Homey.ready({ height: fitHeight() });
+        refresh();
+        setInterval(refresh, 30000);
+      }
+    </script>
+  </body>
+</html>

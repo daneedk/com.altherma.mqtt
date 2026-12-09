@@ -71,7 +71,7 @@
     },
     "measure_temperature.leavingWater": {
       "title": {
-        "en": "Leaving Water temperature",
+        "en": "Leaving water temperature",
         "da": "Fremløbstemperatur",
         "de": "Vorlauftemperatur",
         "es": "Temperatura de impulsión",

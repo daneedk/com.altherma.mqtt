@@ -1,0 +1,235 @@
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <style>
+      :root {
+        --fan-color: var(--homey-color-blue, #4d7fff);
+        --pipe-color: #c99bd6;
+        --hot-color: #e5634f;
+        --panel-bg: rgba(127, 127, 127, 0.06);
+        --panel-border: rgba(127, 127, 127, 0.12);
+      }
+      * { box-sizing: border-box; }
+      html, body {
+        margin: 0;
+        background: var(--homey-background-color);
+        color: var(--homey-text-color);
+        font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
+      }
+      .card { padding: var(--homey-su-3); padding-left: calc(var(--homey-su-3) / 3); }
+
+      .badge-row { display: flex; align-items: flex-start; }
+      .badge {
+        border-radius: 12px;
+        border: 1px solid var(--panel-border);
+        background: var(--panel-bg);
+        padding: 6px 12px;
+        line-height: 1.2;
+      }
+      .badge .label { display: block; font-size: var(--homey-font-size-small); color: var(--homey-text-color-light); }
+      .badge .value { display: block; font-size: var(--homey-font-size-large); font-weight: var(--homey-font-weight-bold); }
+
+      .graphic-row { display: flex; align-items: center; margin-top: var(--homey-su-3); }
+      .unit-box {
+        flex-shrink: 0;
+        position: relative;
+        width: 100px;
+        height: 260px;
+        padding: var(--homey-su-2);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: var(--homey-su-1);
+      }
+      .unit-box::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border: 2px solid var(--homey-text-color-light);
+        opacity: 0.5;
+        border-radius: 12px;
+        pointer-events: none;
+      }
+      .unit-box.exchanger { padding: 0; }
+      .fan-wrap { width: 64px; height: 64px; }
+      .fan-wrap svg { width: 100%; height: 100%; }
+      .compressor-icon { width: 32px; height: 32px; }
+      .readouts { text-align: center; }
+      .readouts .row { display: flex; flex-direction: column; align-items: center; }
+      .readouts .label { font-size: var(--homey-font-size-small); color: var(--homey-text-color-light); }
+      .readouts .value { font-size: var(--homey-font-size-default); font-weight: var(--homey-font-weight-bold); }
+      .delta-row { position: absolute; left: 0; right: 0; top: 104px; transform: translateY(-50%); display: flex; flex-direction: column; align-items: center; text-align: center; }
+      .delta-row .label { font-size: var(--homey-font-size-small); color: var(--homey-text-color-light); }
+      .delta-row .value { font-size: var(--homey-font-size-default); font-weight: var(--homey-font-weight-bold); }
+
+      .pipes-col { flex: 0 0 65px; width: 65px; align-self: stretch; position: relative; }
+      .connector { position: absolute; inset: 0; width: 100%; height: 100%; }
+      .pipe-value { position: absolute; left: 0; right: 0; font-size: var(--homey-font-size-default); font-weight: var(--homey-font-weight-bold); text-align: center; }
+      .pipe-value.top { bottom: 242px; }
+      .pipe-value.bottom { top: 246px; }
+      .pipes-out .pipe-value.top { bottom: 250px; }
+      .pipes-out .pipe-value.bottom { top: 198px; }
+      .refrigerant-flow, .water-flow { stroke-dasharray: 8 6; }
+      .refrigerant-flow { animation: flow 1s linear infinite; }
+      .water-flow { animation: flow 1s linear infinite reverse; }
+      @keyframes flow { to { stroke-dashoffset: -14; } }
+      .paused { animation-play-state: paused; }
+      .coils { width: 100px; height: 260px; }
+      .pipes-out { flex-shrink: 0; width: 70px; align-self: stretch; position: relative; }
+
+      .setup { color: var(--homey-text-color-light); font-size: var(--homey-font-size-default); }
+    </style>
+  </head>
+
+  <body class="homey-widget">
+    <div class="card" id="wrap">
+      <div id="content">
+        <div class="badge-row">
+          <div class="badge">
+            <span class="label" id="outdoorTempLabel"></span>
+            <span class="value" id="outdoorTemp">--</span>
+          </div>
+        </div>
+
+        <div class="graphic-row">
+          <div class="unit-box">
+            <div class="fan-wrap">
+              <svg viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="46" fill="none" stroke="var(--homey-text-color-light)" stroke-width="2" opacity="0.5" />
+                <g fill="var(--fan-color)">
+                  <ellipse cx="50" cy="28" rx="10" ry="20" transform="rotate(0 50 50)" />
+                  <ellipse cx="50" cy="28" rx="10" ry="20" transform="rotate(120 50 50)" />
+                  <ellipse cx="50" cy="28" rx="10" ry="20" transform="rotate(240 50 50)" />
+                </g>
+                <circle cx="50" cy="50" r="6" fill="var(--homey-background-color)" stroke="var(--fan-color)" stroke-width="2" />
+              </svg>
+            </div>
+            <svg class="compressor-icon" viewBox="0 0 48 48">
+              <circle cx="24" cy="24" r="14" fill="none" stroke="var(--homey-text-color-light)" stroke-width="2" opacity="0.5" />
+            </svg>
+            <div class="readouts">
+              <div class="row"><span class="label" id="compressorLabel"></span><span class="value" id="compressorSpeed">--</span></div>
+            </div>
+          </div>
+          <div class="pipes-col">
+            <svg class="connector" viewBox="0 0 65 260" preserveAspectRatio="none">
+              <line x1="0" y1="48" x2="65" y2="48" stroke="var(--homey-text-color-light)" stroke-opacity="0.5" stroke-width="7" stroke-linecap="round" />
+              <line class="pipe-line" x1="0" y1="48" x2="65" y2="48" stroke="var(--hot-color)" stroke-width="3" stroke-linecap="round" />
+              <line x1="0" y1="216" x2="65" y2="216" stroke="var(--homey-text-color-light)" stroke-opacity="0.5" stroke-width="7" stroke-linecap="round" />
+              <line class="pipe-line" x1="0" y1="216" x2="65" y2="216" stroke="var(--fan-color)" stroke-width="3" stroke-linecap="round" />
+              <circle cx="32" cy="48" r="12" fill="var(--homey-background-color)" stroke="var(--homey-text-color-light)" stroke-opacity="0.5" stroke-width="2" />
+              <circle cx="32" cy="48" r="6" fill="none" stroke="var(--homey-text-color-light)" stroke-opacity="0.5" stroke-width="2" />
+              <line x1="32" y1="34" x2="32" y2="38" stroke="var(--homey-text-color-light)" stroke-opacity="0.5" stroke-width="2" />
+              <line x1="46" y1="48" x2="42" y2="48" stroke="var(--homey-text-color-light)" stroke-opacity="0.5" stroke-width="2" />
+              <line x1="32" y1="62" x2="32" y2="58" stroke="var(--homey-text-color-light)" stroke-opacity="0.5" stroke-width="2" />
+              <line x1="18" y1="48" x2="22" y2="48" stroke="var(--homey-text-color-light)" stroke-opacity="0.5" stroke-width="2" />
+              <line x1="32" y1="48" x2="26" y2="40" stroke="var(--homey-text-color-light)" stroke-opacity="0.5" stroke-width="2" />
+              <circle cx="32" cy="216" r="12" fill="var(--homey-background-color)" stroke="var(--homey-text-color-light)" stroke-opacity="0.5" stroke-width="2" />
+              <circle cx="32" cy="216" r="6" fill="none" stroke="var(--homey-text-color-light)" stroke-opacity="0.5" stroke-width="2" />
+              <line x1="32" y1="202" x2="32" y2="206" stroke="var(--homey-text-color-light)" stroke-opacity="0.5" stroke-width="2" />
+              <line x1="46" y1="216" x2="42" y2="216" stroke="var(--homey-text-color-light)" stroke-opacity="0.5" stroke-width="2" />
+              <line x1="32" y1="230" x2="32" y2="226" stroke="var(--homey-text-color-light)" stroke-opacity="0.5" stroke-width="2" />
+              <line x1="18" y1="216" x2="22" y2="216" stroke="var(--homey-text-color-light)" stroke-opacity="0.5" stroke-width="2" />
+              <line x1="32" y1="216" x2="26" y2="208" stroke="var(--homey-text-color-light)" stroke-opacity="0.5" stroke-width="2" />
+            </svg>
+            <div class="pipe-value top" id="liquidTemp">--</div>
+            <div class="pipe-value bottom" id="suctionTemp">--</div>
+            <div style="position:absolute; left:0; right:0; top:70px; text-align:center;">
+              <div style="font-size:var(--homey-font-size-default); font-weight:var(--homey-font-weight-bold);" id="highPressure">--</div>
+              <div style="font-size:var(--homey-font-size-small); color:var(--homey-text-color-light);">bar</div>
+            </div>
+            <div style="position:absolute; left:0; right:0; bottom:65px; text-align:center;">
+              <div style="font-size:var(--homey-font-size-default); font-weight:var(--homey-font-weight-bold);" id="lowPressure">--</div>
+              <div style="font-size:var(--homey-font-size-small); color:var(--homey-text-color-light);">bar</div>
+            </div>
+          </div>
+          <div class="unit-box exchanger">
+            <svg class="coils" viewBox="0 0 100 260">
+              <defs>
+                <linearGradient id="waterGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="var(--hot-color)" />
+                  <stop offset="100%" stop-color="var(--fan-color)" />
+                </linearGradient>
+                <linearGradient id="refrigerantGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="var(--hot-color)" />
+                  <stop offset="100%" stop-color="var(--fan-color)" />
+                </linearGradient>
+              </defs>
+              <polyline class="refrigerant-flow" points="0,48 32,48 57,76 32,104 57,132 32,160 57,188 32,216 0,216" fill="none" stroke="url(#refrigerantGrad)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+              <polyline class="water-flow" points="100,20 68,20 43,48 68,76 43,104 68,132 43,160 68,188 100,188" fill="none" stroke="url(#waterGrad)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </div>
+          <div class="pipes-out">
+            <svg viewBox="0 0 70 260" preserveAspectRatio="none">
+              <line x1="0" y1="20" x2="70" y2="20" stroke="var(--homey-text-color-light)" stroke-opacity="0.5" stroke-width="7" stroke-linecap="round" />
+              <line x1="0" y1="20" x2="70" y2="20" stroke="var(--hot-color)" stroke-width="3" stroke-linecap="round" />
+              <line x1="0" y1="188" x2="70" y2="188" stroke="var(--homey-text-color-light)" stroke-opacity="0.5" stroke-width="7" stroke-linecap="round" />
+              <line x1="0" y1="188" x2="70" y2="188" stroke="var(--fan-color)" stroke-width="3" stroke-linecap="round" />
+            </svg>
+            <div class="pipe-value top" id="leavingWaterTemp">--</div>
+            <div class="pipe-value bottom" id="returningWaterTemp">--</div>
+            <div class="delta-row">
+              <span class="label">ΔT</span>
+              <span class="value" id="deltaTemp">--</span>
+            </div>
+          </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="text/javascript">
+      function onHomeyReady(Homey) {
+        const el = id => document.getElementById(id);
+
+        el('outdoorTempLabel').textContent = Homey.__('widgets.outdoorUnit.outdoorTemp');
+        el('compressorLabel').textContent = Homey.__('widgets.outdoorUnit.compressor');
+
+        function fitHeight() {
+          const style = getComputedStyle(document.body);
+          const padding = parseFloat(style.paddingTop || 0) + parseFloat(style.paddingBottom || 0);
+          const height = Math.ceil(el('wrap').getBoundingClientRect().height + padding);
+          try {
+            Homey.setHeight(height);
+          } catch (err) {
+            /* ignore */
+          }
+          return height;
+        }
+
+        function render(s) {
+          el('outdoorTemp').textContent = typeof s.outdoorTemp === 'number' ? s.outdoorTemp.toFixed(1) + '°' : '--';
+          el('compressorSpeed').textContent = typeof s.compressorSpeed === 'number' ? s.compressorSpeed + ' rps' : '--';
+          el('suctionTemp').textContent = typeof s.suctionTemp === 'number' ? s.suctionTemp.toFixed(1) + '°' : '--';
+          el('liquidTemp').textContent = typeof s.liquidTemp === 'number' ? s.liquidTemp.toFixed(1) + '°' : '--';
+          el('highPressure').textContent = typeof s.highPressure === 'number' ? s.highPressure.toFixed(1) : '--';
+          el('lowPressure').textContent = typeof s.lowPressure === 'number' ? s.lowPressure.toFixed(1) : '--';
+          el('leavingWaterTemp').textContent = typeof s.leavingWaterTemp === 'number' ? s.leavingWaterTemp.toFixed(1) + '°' : '--';
+          el('returningWaterTemp').textContent = typeof s.returningWaterTemp === 'number' ? s.returningWaterTemp.toFixed(1) + '°' : '--';
+          el('deltaTemp').textContent = typeof s.deltaTemp === 'number' ? s.deltaTemp.toFixed(1) + '°' : '--';
+          const running = s.compressorSpeed > 0;
+          document.querySelectorAll('.refrigerant-flow').forEach(el => el.classList.toggle('paused', !running));
+          const circulating = s.flowLpm > 0;
+          document.querySelectorAll('.water-flow').forEach(el => el.classList.toggle('paused', !circulating));
+        }
+
+        async function refresh() {
+          try {
+            const s = await Homey.api('GET', '/status');
+            if (s && s.error) throw new Error(s.error);
+            render(s);
+            fitHeight();
+          } catch (err) {
+            /* keep last rendered values on transient errors */
+          }
+        }
+
+        Homey.ready({ height: fitHeight() });
+        refresh();
+        setInterval(refresh, 30000);
+      }
+    </script>
+  </body>
+</html>

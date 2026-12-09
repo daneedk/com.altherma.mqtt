@@ -12,11 +12,11 @@
   },
   "error": {
     "log_prefix": "Error:",
-    "log_suffix": "Please consult your Daikin's control panel or your owners manual on what action to take."
+    "log_suffix": "Please consult your Daikin's control panel or your owner's manual on what action to take."
   },
   "settings": {
     "title": "Your Daikin Altherma in Homey with ESPAltherma",
-    "intro": "To use your Daikin Altherma in Homey with ESPAltherema, Homey must be authenticated at your MQTT broker.",
+    "intro": "To use your Daikin Altherma in Homey with ESPAltherma, Homey must be authenticated at your MQTT broker.",
     "auth": {
       "header": "MQTT broker Authentication State",
       "authenticated": "The Daikin Altherma App for Homey is successfully authenticated at your MQTT broker.",
@@ -65,6 +65,12 @@
       "button": "Download",
       "closetab": "Please close this tab after downloading",
       "selectfirst": "First select a month and a day"
+    }
+  },
+  "widgets": {
+    "outdoorUnit": {
+      "outdoorTemp": "Outdoor",
+      "compressor": "Compressor"
     }
   }
 }

@@ -1,0 +1,7 @@
+{
+  "name": { "en": "Widget 3", "nl": "Widget 3" },
+  "height": 360,
+  "api": {
+    "getStatus": { "method": "GET", "path": "/status" }
+  }
+}

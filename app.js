@@ -4,13 +4,18 @@ const Homey = require('homey');
 const { MqttManager } = require('./lib/mqtt');
 const requiredLabels = [
   'INV primary current (A)',
+  'INV frequency (rps)',
+  'Suction pipe temp.(R3T)',
+  'Liquid pipe temp.(R6T)',
+  'High Pressure',
+  'Low Pressure',
   'DHW tank temp. (R5T)',
   'DHW setpoint',
   'Powerful DHW Operation. ON/OFF',
   '3way valve(On:DHW_Off:Space)',
   'BUH Step1',
   'BUH Step2',
-  'Thermostat ON/OFF',
+  ['Thermostat ON/OFF', 'I/U Thermostat ON/OFF', 'O/U Thermostat ON/OFF'],
   'Space heating Operation ON/OFF',
   'R1T-Outdoor air temp.',
   'Leaving water temp. after BUH (R2T)',
@@ -18,9 +23,9 @@ const requiredLabels = [
   'LW setpoint (main)',
   'RT setpoint',
   'Flow sensor (l/min)',
-  'Error Code',
+  ['Error Code', 'I/U Error Code', 'O/U Error Code'],
   'Error detailed code',
-  'Error type',
+  ['Error type', 'I/U Error type', 'O/U Error type'],
 ];
 let prevWarning
 
@@ -273,7 +278,9 @@ module.exports = class AlthermaMQTTApp extends Homey.App {
   }
 
   _normalizeAttr(raw) {
-    const missing = requiredLabels.filter(label => raw[label] === undefined);
+    const missing = requiredLabels
+      .filter(entry => (Array.isArray(entry) ? entry : [entry]).every(name => raw[name] === undefined))
+      .map(entry => (Array.isArray(entry) ? entry[0] : entry));
     if (missing.length > 0) {
       this._warnMissingLabels(missing);
     }
@@ -303,17 +310,17 @@ module.exports = class AlthermaMQTTApp extends Homey.App {
         IUopModeRaw === 'HEATING + DHW'? 'heatingdhw':
         null,
 
-      thermostatOn: raw['Thermostat ON/OFF'] === 'ON',
+      thermostatOn: (raw['I/U Thermostat ON/OFF'] ?? raw['O/U Thermostat ON/OFF'] ?? raw['Thermostat ON/OFF']) === 'ON',
       defrostOperation:  raw['Defrost Operation'] === 'ON',
       spaceHeatingOn: raw['Space heating Operation ON/OFF'] === 'ON',
       powerfulDhwOn: raw['Powerful DHW Operation. ON/OFF'] === 'ON',
 
       // errors
-      errorType: raw['Error type'] ?? null,
-      errorCode: raw['Error Code']
+      errorType: raw['I/U Error type'] ?? raw['O/U Error type'] ?? raw['Error type'] ?? null,
+      errorCode: (raw['I/U Error Code'] ?? raw['O/U Error Code'] ?? raw['Error Code'])
         ? raw['Error detailed code'] !== undefined
-          ? `${raw['Error Code'].trim()}-${String(raw['Error detailed code']).padStart(2, '0')}`
-          : raw['Error Code'].trim()
+          ? `${(raw['I/U Error Code'] ?? raw['O/U Error Code'] ?? raw['Error Code']).trim()}-${String(raw['Error detailed code']).padStart(2, '0')}`
+          : (raw['I/U Error Code'] ?? raw['O/U Error Code'] ?? raw['Error Code']).trim()
         : null,
 
       // temperatures (°C)
@@ -322,6 +329,11 @@ module.exports = class AlthermaMQTTApp extends Homey.App {
       leavingWaterTemp: raw['Leaving water temp. after BUH (R2T)'],
       inletWaterTemp: raw['Inlet water temp.(R4T)'],
       dhwTankTemp: raw['DHW tank temp. (R5T)'],
+      suctionTemp: raw['Suction pipe temp.(R3T)'],
+      liquidTemp: raw['Liquid pipe temp.(R6T)'],
+      highPressure: raw['High Pressure'],
+      lowPressure: raw['Low Pressure'],
+      waterPressure: raw['Water pressure'],
 
       // power related information
       invPrimaryCurrent: raw['INV primary current (A)'],

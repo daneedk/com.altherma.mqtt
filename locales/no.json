@@ -16,7 +16,7 @@
   },
   "settings": {
     "title": "Din Daikin Altherma i Homey med ESPAltherma",
-    "intro": "For å bruke din Daikin Altherma i Homey med ESPAltherma må Homey være autentisert hos din MQTT-megler.",
+    "intro": "For å bruke din Daikin Altherma i Homey med ESPAltherma må Homey være autentisert hos din MQTT-broker.",
     "auth": {
       "header": "MQTT-megler autentiseringsstatus",
       "authenticated": "Daikin Altherma-appen for Homey er vellykket autentisert hos din MQTT-megler.",

@@ -1,0 +1,152 @@
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <style>
+      :root {
+        --fan-color: var(--homey-color-blue, #4d7fff);
+        --hot-color: #e5634f;
+        --panel-bg: rgba(127, 127, 127, 0.06);
+        --panel-border: rgba(127, 127, 127, 0.12);
+      }
+      * { box-sizing: border-box; }
+      html, body {
+        margin: 0;
+        background: var(--homey-background-color);
+        color: var(--homey-text-color);
+        font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
+      }
+      body.homey-widget { padding-left: 0; }
+      .card { padding: var(--homey-su-3); padding-left: 0; }
+      .badge-row { display: flex; align-items: flex-start; visibility: hidden; }
+      .badge {
+        border-radius: 12px;
+        border: 1px solid var(--panel-border);
+        background: var(--panel-bg);
+        padding: 6px 12px;
+        line-height: 1.2;
+      }
+      .badge .label { display: block; font-size: var(--homey-font-size-small); color: var(--homey-text-color-light); }
+      .badge .value { display: block; font-size: var(--homey-font-size-large); font-weight: var(--homey-font-weight-bold); }
+      .graphic-row { display: flex; align-items: center; height: 260px; margin-top: var(--homey-su-3); position: relative; }
+      .inlet-col { flex: 0 0 36px; width: 36px; align-self: stretch; position: relative; }
+      .inlet-col svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+      .valve-flow { stroke: var(--homey-text-color-light); }
+      .valve-flow.active { stroke: var(--hot-color); }
+      .radiator-flow { stroke: url(#radiatorGradInactive); }
+      .radiator-flow.active { stroke: url(#radiatorGradActive); }
+      .cold-bend-flow { stroke: url(#coldBendGradInactive); }
+      .cold-bend-flow.active { stroke: url(#coldBendGradActive); }
+    </style>
+  </head>
+
+  <body class="homey-widget">
+    <div class="card" id="wrap">
+      <div id="content">
+        <div class="badge-row">
+          <div class="badge">
+            <span class="label">&nbsp;</span>
+            <span class="value">&nbsp;</span>
+          </div>
+        </div>
+        <div class="graphic-row">
+          <div class="inlet-col"></div>
+          <svg viewBox="0 76 270 188" style="position:absolute; left:0; top:76px; width:270px; height:188px;">
+            <defs>
+              <linearGradient id="coldBendGradInactive" gradientUnits="userSpaceOnUse" x1="195" y1="240" x2="211" y2="216">
+                <stop offset="0%" stop-color="var(--fan-color)" />
+                <stop offset="100%" stop-color="var(--homey-text-color-light)" />
+              </linearGradient>
+              <linearGradient id="coldBendGradActive" gradientUnits="userSpaceOnUse" x1="195" y1="240" x2="211" y2="216">
+                <stop offset="0%" stop-color="var(--fan-color)" />
+                <stop offset="100%" stop-color="var(--hot-color)" />
+              </linearGradient>
+            </defs>
+            <path d="M0,260 L20,260 A16,16 0 0 0 36,244 L36,100 A16,16 0 0 1 52,82" fill="none" stroke="var(--homey-text-color-light)" stroke-opacity="0.5" stroke-width="7" stroke-linecap="butt" />
+            <path d="M0,260 L20,260 A16,16 0 0 0 36,244 L36,100 A16,16 0 0 1 52,82" fill="none" stroke="var(--fan-color)" stroke-width="3" stroke-linecap="butt" />
+            <path d="M39.5,240 L198.5,240 A16,16 0 0 0 214.5,224 L214.5,216" fill="none" stroke="var(--homey-text-color-light)" stroke-opacity="0.5" stroke-width="7" stroke-linecap="butt" />
+            <path class="valve-flow valve-flow-heat cold-bend-flow" d="M36,240 L198.5,240 A16,16 0 0 0 214.5,224 L214.5,216" fill="none" stroke-width="3" stroke-linecap="butt" />
+          </svg>
+          <svg viewBox="24 16 82 88" style="position:absolute; left:45px; top:5px; width:82px; height:88px;">
+            <defs>
+              <linearGradient id="radiatorGradInactive" gradientUnits="userSpaceOnUse" x1="0" y1="20" x2="0" y2="100">
+                <stop offset="0%" stop-color="var(--homey-text-color-light)" />
+                <stop offset="70%" stop-color="var(--homey-text-color-light)" />
+                <stop offset="80%" stop-color="var(--fan-color)" />
+              </linearGradient>
+              <linearGradient id="radiatorGradActive" gradientUnits="userSpaceOnUse" x1="0" y1="20" x2="0" y2="100">
+                <stop offset="0%" stop-color="var(--hot-color)" />
+                <stop offset="70%" stop-color="var(--hot-color)" />
+                <stop offset="80%" stop-color="var(--fan-color)" />
+              </linearGradient>
+            </defs>
+            <line x1="31" y1="27" x2="36" y2="27" stroke="var(--homey-text-color-light)" stroke-opacity="0.5" stroke-width="7" />
+            <line class="valve-flow valve-flow-heat radiator-flow" x1="31" y1="27" x2="36" y2="27" stroke-width="3" />
+            <line class="valve-flow valve-flow-heat radiator-flow" x1="46" y1="27" x2="50" y2="27" stroke-width="4" />
+            <line class="valve-flow valve-flow-heat radiator-flow" x1="60" y1="27" x2="64" y2="27" stroke-width="4" />
+            <line class="valve-flow valve-flow-heat radiator-flow" x1="74" y1="27" x2="78" y2="27" stroke-width="4" />
+            <line class="valve-flow valve-flow-heat radiator-flow" x1="88" y1="27" x2="92" y2="27" stroke-width="4" />
+            <line x1="31" y1="93" x2="36" y2="93" stroke="var(--homey-text-color-light)" stroke-opacity="0.5" stroke-width="7" />
+            <line class="valve-flow valve-flow-heat radiator-flow" x1="31" y1="93" x2="36" y2="93" stroke-width="3" />
+            <line class="valve-flow valve-flow-heat radiator-flow" x1="46" y1="93" x2="50" y2="93" stroke-width="4" />
+            <line class="valve-flow valve-flow-heat radiator-flow" x1="60" y1="93" x2="64" y2="93" stroke-width="4" />
+            <line class="valve-flow valve-flow-heat radiator-flow" x1="74" y1="93" x2="78" y2="93" stroke-width="4" />
+            <line class="valve-flow valve-flow-heat radiator-flow" x1="88" y1="93" x2="92" y2="93" stroke-width="4" />
+            <rect class="valve-flow valve-flow-heat radiator-flow" x="36" y="20" width="10" height="80" rx="5" fill="none" stroke-width="2" />
+            <rect class="valve-flow valve-flow-heat radiator-flow" x="50" y="20" width="10" height="80" rx="5" fill="none" stroke-width="2" />
+            <rect class="valve-flow valve-flow-heat radiator-flow" x="64" y="20" width="10" height="80" rx="5" fill="none" stroke-width="2" />
+            <rect class="valve-flow valve-flow-heat radiator-flow" x="78" y="20" width="10" height="80" rx="5" fill="none" stroke-width="2" />
+            <rect class="valve-flow valve-flow-heat radiator-flow" x="92" y="20" width="10" height="80" rx="5" fill="none" stroke-width="2" />
+          </svg>
+          <svg viewBox="48 6 300 222" style="position:absolute; left:48px; top:6px; width:300px; height:222px;">
+            <g style="transform-origin:266px 224px; transform:translate(-55px,-5.6px) scale(0.75,0.3) skewX(-30deg);">
+              <path class="valve-flow valve-flow-heat" d="M266,216 L266,84 A16,16 0 0 0 250,68 L68,68 A16,16 0 0 0 52,84 L52,192 A16,16 0 0 0 68,208 L194,208 A16,16 0 0 0 210,192 L210,140 A16,16 0 0 0 194,124 L124,124 A16,16 0 0 0 108,140 L108,136 A16,16 0 0 0 124,152 L159,152 A14,14 0 0 1 173,166 A14,14 0 0 1 159,180 L96,180 A16,16 0 0 1 80,164 L80,112 A16,16 0 0 1 96,96 L222,96 A16,16 0 0 1 238,112 L238,216" fill="none" stroke-width="7" stroke-linecap="butt" />
+            </g>
+          </svg>
+          <svg viewBox="0 -40 246 280" style="position:absolute; left:0; top:-40px; width:246px; height:280px;">
+            <path d="M0,-36 L4,-36 A16,16 0 0 1 20,-20 L20,216 A16,16 0 0 0 36,232 L72,232 L177.5,232 A16,16 0 0 0 193.5,216" fill="none" stroke="var(--homey-text-color-light)" stroke-opacity="0.5" stroke-width="7" stroke-linecap="butt" />
+            <path class="valve-flow valve-flow-heat" d="M0,-36 L4,-36 A16,16 0 0 1 20,-20 L20,216 A16,16 0 0 0 36,232 L72,232 L177.5,232 A16,16 0 0 0 193.5,216" fill="none" stroke-width="3" stroke-linecap="butt" />
+            <path d="M23.5,16 L52,16" fill="none" stroke="var(--homey-text-color-light)" stroke-opacity="0.5" stroke-width="7" stroke-linecap="butt" />
+            <path class="valve-flow valve-flow-heat" d="M20,16 L52,16" fill="none" stroke-width="3" stroke-linecap="butt" />
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <script type="text/javascript">
+      function onHomeyReady(Homey) {
+        function fitHeight() {
+          const el = document.getElementById('wrap');
+          const style = getComputedStyle(document.body);
+          const padding = parseFloat(style.paddingTop || 0) + parseFloat(style.paddingBottom || 0);
+          const height = Math.ceil(el.getBoundingClientRect().height + padding);
+          try {
+            Homey.setHeight(height);
+          } catch (err) {
+            /* ignore */
+          }
+          return height;
+        }
+
+        function render(s) {
+          document.querySelectorAll('.valve-flow-heat').forEach(el => el.classList.toggle('active', s.threeWayValveDhw === false));
+        }
+
+        async function refresh() {
+          try {
+            const s = await Homey.api('GET', '/status');
+            if (s && s.error) throw new Error(s.error);
+            render(s);
+            fitHeight();
+          } catch (err) {
+            /* keep last rendered values on transient errors */
+          }
+        }
+
+        Homey.ready({ height: fitHeight() });
+        refresh();
+        setInterval(refresh, 30000);
+      }
+    </script>
+  </body>
+</html>
