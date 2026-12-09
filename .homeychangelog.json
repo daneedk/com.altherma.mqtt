@@ -130,5 +130,18 @@
     "no": "• Lagt til interaktive dashboard-widgets for varmepumpen • Rettet noen skrivefeil",
     "pl": "• Dodano interaktywne widżety pulpitu pompy ciepła • Poprawiono kilka literówek",
     "sv": "• Lade till interaktiva instrumentpanelswidgetar för värmepumpen • Fixade några skrivfel"
+  },
+  "1.0.3": {
+    "en": "• Added interactive heat pump dashboard widgets • Fixed some typos",
+    "nl": "• Interactieve warmtepompdashboardwidgets toegevoegd • Enkele typefouten verholpen",
+    "da": "• Tilføjet interaktive dashboard-widgets til varmepumpen • Rettet nogle tastefejl",
+    "de": "• Interaktive Dashboard-Widgets für die Wärmepumpe hinzugefügt • Einige Tippfehler behoben",
+    "es": "• Se añadieron widgets interactivos del panel de la bomba de calor • Se corrigieron algunos errores tipográficos",
+    "fr": "• Ajout de widgets de tableau de bord interactifs pour la pompe à chaleur • Correction de quelques fautes de frappe",
+    "it": "• Aggiunti widget interattivi per la dashboard della pompa di calore • Corretti alcuni errori di battitura",
+    "ko": "• 인터랙티브 히트펌프 대시보드 위젯 추가 • 몇 가지 오타 수정",
+    "no": "• Lagt til interaktive dashboard-widgets for varmepumpen • Rettet noen skrivefeil",
+    "pl": "• Dodano interaktywne widżety pulpitu pompy ciepła • Poprawiono kilka literówek",
+    "sv": "• Lade till interaktiva instrumentpanelswidgetar för värmepumpen • Fixade några skrivfel"
   }
 }
