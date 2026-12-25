@@ -55,6 +55,7 @@ The folowing information is needed from ESPAltherma, make sure to uncomment the 
 {0x61,4,105,2,1,"Leaving water temp. after BUH (R2T)"},
 {0x61,8,105,2,1,"Inlet water temp.(R4T)"},
 {0x61,10,105,2,1,"DHW tank temp. (R5T)"},
+{0x61,12,105,2,1,"Indoor ambient temp. (R1T)"},
 {0x62,2,304,1,-1,"Powerful DHW Operation. ON/OFF"},
 {0x62,2,303,1,-1,"Space heating Operation ON/OFF"},
 {0x62,5,105,2,1,"RT setpoint"},

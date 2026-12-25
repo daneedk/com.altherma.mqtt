@@ -263,7 +263,8 @@ module.exports = class AlthermaMQTTApp extends Homey.App {
     normalized.voltageL3 = this._voltageL3;
     normalized.indoorTemp = this.isExternalIndoorTempEnabled === true
       ? this._indoorTemp
-      : normalized.mainRtHeating;
+      //: normalized.mainRtHeating;
+      : normalized.indoorAmbientTemp;
     normalized.receivedAt = this._lastMqttMessageAt;
 
     this.emit('sendMqttData', normalized);
@@ -346,6 +347,8 @@ module.exports = class AlthermaMQTTApp extends Homey.App {
         raw['Main RT Heating'] === 'OFF'
           ? null
           : Number(raw['Main RT Heating']),
+
+      indoorAmbientTemp: raw['Indoor ambient temp. (R1T)'] ?? null,
 
       // setpoints (°C)
       dhwSetpoint: raw['DHW setpoint'],
