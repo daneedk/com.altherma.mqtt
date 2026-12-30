@@ -150,7 +150,6 @@
       "class": "heatpump",
       "capabilities": [
         "operation_mode",
-        "thermostat_on_off",
         "measure_temperature.outdoor",
         "measure_temperature.indoor",
         "target_temperature_own",
@@ -160,6 +159,7 @@
         "measure_water",
         "measure_power",
         "measure_cop",
+        "thermostat_on_off",
         "meter_power",
         "meter_power.month",
         "meter_power.year",

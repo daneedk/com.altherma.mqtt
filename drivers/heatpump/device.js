@@ -4,7 +4,8 @@ const Homey = require('homey');
 const { estimatePowerWFromInvPrimaryWithFallback, integrateKwh, } = require('../../lib/power');
 const createCsvLogger = require('../../lib/csv-logger');
 
-const CSV_HEADER = 'timestamp,operationMode,IUoperationMode,thermostat,threeWayValveDhw,defrost,buhStep1On,buhStep2On,dhwSet[C],dhwTemp[C],lwSetpointMain[C],rtSetpoint[C],indoorTemp[C],outdoorAirTemp[C],leavingWaterTemp[C],inletWaterTemp[C],flow[Lpm],invPrimaryCurrent[A],electricalPower[W],totalElectricalPower[W],thermalPower[W],COP,delta[Wh]';
+//const CSV_HEADER = 'timestamp,operationMode,IUoperationMode,thermostat,threeWayValveDhw,defrost,buhStep1On,buhStep2On,dhwSet[C],dhwTemp[C],lwSetpointMain[C],rtSetpoint[C],indoorTemp[C],outdoorAirTemp[C],leavingWaterTemp[C],inletWaterTemp[C],flow[Lpm],invPrimaryCurrent[A],electricalPower[W],totalElectricalPower[W],thermalPower[W],COP,delta[Wh]';
+const CSV_HEADER = 'timestamp,operationMode,IUoperationMode,thermostat,threeWayValveDhw,defrost,buhStep1On,buhStep2On,dhwSet[C],dhwTemp[C],lwSetpointMain[C],rtSetpoint[C],indoorTemp[C],outdoorAirTemp[C],leavingWaterTemp[C],inletWaterTemp[C],flow[Lpm],invPrimaryCurrent[A],electricalPower[W],totalElectricalPower[W],thermalPower[W],COP,delta[Wh],extIndoorTemp[C]';
 
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 
@@ -57,14 +58,14 @@ module.exports = class Heatpump extends Homey.Device {
     }
 
     // Reorder the capabilties once
-    const reorderHPCapabilities = this.homey.settings.get('reorderHPCapabilities');
+    const reorderHPCapabilities = this.homey.settings.get('reorderHPCapabilities1');
     if (!reorderHPCapabilities) {
-      /*
         this.log ('- reordering capabilites Heat Pump');
         await this.removeCapability("operation_mode");
         await this.removeCapability("thermostat_on_off");
         await this.removeCapability("space_heating");
         await this.removeCapability("measure_temperature.outdoor");
+        await this.removeCapability("measure_temperature.indoor");
         await this.removeCapability("measure_temperature.leavingWater");
         await this.removeCapability("measure_temperature.returningWater");
         await this.removeCapability("delta_temperature");
@@ -77,13 +78,12 @@ module.exports = class Heatpump extends Homey.Device {
         await this.removeCapability("meter_power.year");
         await this.removeCapability("measure_cop");
 
-
         delay(500)
         await this.addCapability("operation_mode");
         delay(500)
-        await this.addCapability("thermostat_on_off");
-        delay(500)
         await this.addCapability("measure_temperature.outdoor");
+        delay(500)
+        await this.addCapability("measure_temperature.indoor");
         delay(500)
         await this.addCapability("target_temperature_own");
         delay(500)
@@ -99,6 +99,8 @@ module.exports = class Heatpump extends Homey.Device {
         delay(500)
         await this.addCapability("measure_cop");
         delay(500)
+        await this.addCapability("thermostat_on_off");
+        delay(500)
         await this.addCapability("meter_power");
         delay(500)
         await this.addCapability("meter_power.month");
@@ -109,9 +111,8 @@ module.exports = class Heatpump extends Homey.Device {
         delay(500)
         await this.addCapability("measure_temperature.lwSetPoint");
 
-        this.homey.settings.set('reorderHPCapabilities', true);
+        this.homey.settings.set('reorderHPCapabilities1', true);
         this.log ('- reordering done');
-      */
     }
   }
 
@@ -305,7 +306,8 @@ module.exports = class Heatpump extends Homey.Device {
         if (this.getCapabilityValue('measure_cop') !== 0) await this.setCapabilityValue('measure_cop', 0);
       }
 
-      let logLine = new Date().toISOString()+','+ data.operationMode + ',' + data.IUoperationMode + ',' + data.thermostatOn + ',' + data.threeWayValveDhw + ',' + data.defrostOperation + ',' + data.buhStep1On + ',' + data.buhStep2On + ',' + data.dhwSetpoint + ',' + data.dhwTankTemp + ',' + data.lwSetpointMain + ',' + data.rtSetpoint + ',' + (data.indoorTemp ?? '') + ',' + data.outdoorAirTemp + ',' + data.leavingWaterTempBeforeBUH + ',' + data.inletWaterTemp + ',' + data.flowLpm + ',' + data.invPrimaryCurrent + ',' + Math.round(electricalPowerW) + ',' + Math.round(totalElectricalPowerW) + ',' + Math.round(thermalPowerKW*1000) + ',' +  Math.round(cop * 10) / 10 + ',' + Math.round((deltaKWh*1000) * 10) / 10
+      //let logLine = new Date().toISOString()+','+ data.operationMode + ',' + data.IUoperationMode + ',' + data.thermostatOn + ',' + data.threeWayValveDhw + ',' + data.defrostOperation + ',' + data.buhStep1On + ',' + data.buhStep2On + ',' + data.dhwSetpoint + ',' + data.dhwTankTemp + ',' + data.lwSetpointMain + ',' + data.rtSetpoint + ',' + (data.indoorTemp ?? '') + ',' + data.outdoorAirTemp + ',' + data.leavingWaterTempBeforeBUH + ',' + data.inletWaterTemp + ',' + data.flowLpm + ',' + data.invPrimaryCurrent + ',' + Math.round(electricalPowerW) + ',' + Math.round(totalElectricalPowerW) + ',' + Math.round(thermalPowerKW*1000) + ',' +  Math.round(cop * 10) / 10 + ',' + Math.round((deltaKWh*1000) * 10) / 10
+      let logLine = new Date().toISOString()+','+ data.operationMode + ',' + data.IUoperationMode + ',' + data.thermostatOn + ',' + data.threeWayValveDhw + ',' + data.defrostOperation + ',' + data.buhStep1On + ',' + data.buhStep2On + ',' + data.dhwSetpoint + ',' + data.dhwTankTemp + ',' + data.lwSetpointMain + ',' + data.rtSetpoint + ',' + (data.indoorTemp ?? '') + ',' + data.outdoorAirTemp + ',' + data.leavingWaterTempBeforeBUH + ',' + data.inletWaterTemp + ',' + data.flowLpm + ',' + data.invPrimaryCurrent + ',' + Math.round(electricalPowerW) + ',' + Math.round(totalElectricalPowerW) + ',' + Math.round(thermalPowerKW*1000) + ',' +  Math.round(cop * 10) / 10 + ',' + Math.round((deltaKWh*1000) * 10) / 10 + ',' + (data.extIndoorAmbientTemp ?? '')
 
       console.log(logLine);
 
@@ -416,34 +418,3 @@ module.exports = class Heatpump extends Homey.Device {
   }
 
 };
-
-// Old loging code:
-      /*
-      this.log('Data received', {
-        OperationMode: data.operationMode,
-        IUoperationMode: data.IUoperationMode,
-        SpaceHeating: data.spaceHeatingOn,
-        Thermostat: data.thermostatOn,
-        threeWayValveDhw: data.threeWayValveDhw,
-        Defrost: data.defrostOperation,
-        buhStep1On: data.buhStep1On,
-        buhStep2On: data.buhStep2On,
-        dhwSet: data.dhwSetpoint,
-        dhwTemp: data.dhwTankTemp,
-        lwSetpointMain: data.lwSetpointMain,
-        rtSetpoint: data.rtSetpoint,
-        outdoorAirTemp: data.outdoorAirTemp,
-        LeavingWaterTemp: data.leavingWaterTempBeforeBUH,
-        InletWaterTemp: data.inletWaterTemp,
-        flow: data.flowLpm,
-        invPrimaryCurrent: data.invPrimaryCurrent,
-        V1: data.voltageL1,
-        V2: data.voltageL2,
-        V3: data.voltageL3,
-        electricalPowerW,
-        totalElectricalPowerW,
-        thermalPowerKW,
-        COP: cop,
-        deltaKWh
-      });
-      */

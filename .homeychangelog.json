@@ -145,16 +145,16 @@
     "sv": "• Lade till interaktiva instrumentpanelswidgetar för värmepumpen • Fixade några skrivfel"
   },
   "1.0.4": {
-    "en": "• Fixed the indoor temperature when no external sensor is used (requires the label \"Indoor ambient temp. (R1T)\" to be enabled in ESPAltherma)",
-    "nl": "• Binnentemperatuur hersteld wanneer geen externe sensor wordt gebruikt (hiervoor moet het label \"Indoor ambient temp. (R1T)\" zijn ingeschakeld in ESPAltherma)",
-    "da": "• Rettet indendørstemperaturen, når der ikke bruges en ekstern sensor (kræver, at etiketten \"Indoor ambient temp. (R1T)\" er aktiveret i ESPAltherma)",
-    "de": "• Innentemperatur korrigiert, wenn kein externer Sensor verwendet wird (dafür muss das Label \"Indoor ambient temp. (R1T)\" in ESPAltherma aktiviert sein)",
-    "es": "• Se corrigió la temperatura interior cuando no se usa un sensor externo (requiere que la etiqueta \"Indoor ambient temp. (R1T)\" esté activada en ESPAltherma)",
-    "fr": "• Correction de la température intérieure lorsqu'aucun capteur externe n'est utilisé (nécessite que le label \"Indoor ambient temp. (R1T)\" soit activé dans ESPAltherma)",
-    "it": "• Corretta la temperatura interna quando non si usa un sensore esterno (richiede che l'etichetta \"Indoor ambient temp. (R1T)\" sia attivata in ESPAltherma)",
-    "ko": "• 외부 센서를 사용하지 않을 때의 실내 온도 수정 (ESPAltherma에서 \"Indoor ambient temp. (R1T)\" 레이블을 활성화해야 함)",
-    "no": "• Rettet innetemperaturen når ingen ekstern sensor brukes (krever at etiketten \"Indoor ambient temp. (R1T)\" er aktivert i ESPAltherma)",
-    "pl": "• Poprawiono temperaturę wewnętrzną, gdy nie jest używany czujnik zewnętrzny (wymaga włączenia etykiety \"Indoor ambient temp. (R1T)\" w ESPAltherma)",
-    "sv": "• Rättade inomhustemperaturen när ingen extern sensor används (kräver att etiketten \"Indoor ambient temp. (R1T)\" är aktiverad i ESPAltherma)"
+    "en": "• Fixed the indoor temperature when no external sensor is used (requires the label \"Indoor ambient temp. (R1T)\" to be enabled in ESPAltherma) • Added \"Ext. indoor ambient sensor (R6T)\" to the CSV data log",
+    "nl": "• Binnentemperatuur hersteld wanneer geen externe sensor wordt gebruikt (hiervoor moet het label \"Indoor ambient temp. (R1T)\" zijn ingeschakeld in ESPAltherma) • \"Ext. indoor ambient sensor (R6T)\" toegevoegd aan het CSV-logboek",
+    "da": "• Rettet indendørstemperaturen, når der ikke bruges en ekstern sensor (kræver, at etiketten \"Indoor ambient temp. (R1T)\" er aktiveret i ESPAltherma) • Tilføjet \"Ext. indoor ambient sensor (R6T)\" til CSV-dataloggen",
+    "de": "• Innentemperatur korrigiert, wenn kein externer Sensor verwendet wird (dafür muss das Label \"Indoor ambient temp. (R1T)\" in ESPAltherma aktiviert sein) • \"Ext. indoor ambient sensor (R6T)\" zum CSV-Datenprotokoll hinzugefügt",
+    "es": "• Se corrigió la temperatura interior cuando no se usa un sensor externo (requiere que la etiqueta \"Indoor ambient temp. (R1T)\" esté activada en ESPAltherma) • Se añadió \"Ext. indoor ambient sensor (R6T)\" al registro de datos CSV",
+    "fr": "• Correction de la température intérieure lorsqu'aucun capteur externe n'est utilisé (nécessite que le label \"Indoor ambient temp. (R1T)\" soit activé dans ESPAltherma) • Ajout de \"Ext. indoor ambient sensor (R6T)\" au journal de données CSV",
+    "it": "• Corretta la temperatura interna quando non si usa un sensore esterno (richiede che l'etichetta \"Indoor ambient temp. (R1T)\" sia attivata in ESPAltherma) • Aggiunto \"Ext. indoor ambient sensor (R6T)\" al log dei dati CSV",
+    "ko": "• 외부 센서를 사용하지 않을 때의 실내 온도 수정 (ESPAltherma에서 \"Indoor ambient temp. (R1T)\" 레이블을 활성화해야 함) • CSV 데이터 로그에 \"Ext. indoor ambient sensor (R6T)\" 추가",
+    "no": "• Rettet innetemperaturen når ingen ekstern sensor brukes (krever at etiketten \"Indoor ambient temp. (R1T)\" er aktivert i ESPAltherma) • Lagt til \"Ext. indoor ambient sensor (R6T)\" i CSV-dataloggen",
+    "pl": "• Poprawiono temperaturę wewnętrzną, gdy nie jest używany czujnik zewnętrzny (wymaga włączenia etykiety \"Indoor ambient temp. (R1T)\" w ESPAltherma) • Dodano \"Ext. indoor ambient sensor (R6T)\" do dziennika danych CSV",
+    "sv": "• Rättade inomhustemperaturen när ingen extern sensor används (kräver att etiketten \"Indoor ambient temp. (R1T)\" är aktiverad i ESPAltherma) • Lade till \"Ext. indoor ambient sensor (R6T)\" i CSV-dataloggen"
   }
 }

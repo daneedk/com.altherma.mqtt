@@ -349,6 +349,7 @@ module.exports = class AlthermaMQTTApp extends Homey.App {
           : Number(raw['Main RT Heating']),
 
       indoorAmbientTemp: raw['Indoor ambient temp. (R1T)'] ?? null,
+      extIndoorAmbientTemp: raw['Ext. indoor ambient sensor (R6T)'] ?? null,
 
       // setpoints (°C)
       dhwSetpoint: raw['DHW setpoint'],
